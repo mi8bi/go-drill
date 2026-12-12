@@ -2,7 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 )
 
@@ -38,20 +40,29 @@ func applyPatch(article *Article, req PatchArticleRequest) {
 	}
 }
 
+func handlePatchArticle(article *Article) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req PatchArticleRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			if errors.Is(err, io.EOF) {
+				writeJson(w, http.StatusBadRequest, map[string]string{"error": "request body is required"})
+				return
+			}
+			writeJson(w, http.StatusBadRequest, map[string]string{"error": "invalid json format"})
+			return
+		}
+
+		applyPatch(article, req)
+		article.print()
+		writeJson(w, http.StatusOK, map[string]string{"status": "ok"})
+	}
+}
+
 func main() {
 	var article Article
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("PATCH /", func(w http.ResponseWriter, r *http.Request) {
-		var req PatchArticleRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			fmt.Printf("format error: %v\n", err)
-			return
-		}
-		applyPatch(&article, req)
-		article.print()
-		writeJson(w, http.StatusOK, map[string]string{"status": "ok"})
-	})
+	mux.HandleFunc("PATCH /", handlePatchArticle(&article))
 
 	addr := ":8080"
 	fmt.Printf("server listening on %s\n", addr)
