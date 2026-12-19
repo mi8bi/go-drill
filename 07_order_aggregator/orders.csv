@@ -1,0 +1,7 @@
+order_id,customer_id,category,amount,status
+ORD-001,CUST-101,Electronics,15000,COMPLETED
+ORD-002,CUST-102,Books,2400,COMPLETED
+ORD-003,CUST-101,Books,1200,COMPLETED
+ORD-004,CUST-103,Electronics,invalid_amount,COMPLETED
+ORD-005,CUST-102,Electronics,8000,CANCELLED
+ORD-006,CUST-101,Electronics,5000,COMPLETED
